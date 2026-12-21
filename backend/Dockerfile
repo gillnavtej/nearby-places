@@ -1,4 +1,5 @@
-FROM python:3.12-slim
+# Debian trixie: GDAL 3.10 (Django 5.2 wants GDAL >= 3.9 to block malicious spatial references)
+FROM python:3.12-slim-trixie
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 # GeoDjango runtime libraries (works on amd64 and arm64)
 RUN apt-get update && apt-get install -y --no-install-recommends gdal-bin libgdal-dev libgeos-dev libproj-dev curl \

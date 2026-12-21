@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: GeoDjango system libraries
         run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin libgdal-dev
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -50,15 +50,15 @@ jobs:
         run: ruff check . && ruff format --check .
       - name: Migrations are up to date
         run: python manage.py makemigrations --check --dry-run
-      - name: Production settings pass Django's deploy checks
-        run: python manage.py check --deploy --fail-level WARNING
+      - name: Production settings pass Django's deploy checks (errors; warnings are checked in the image)
+        run: python manage.py check --deploy --fail-level ERROR
         env:
           DJANGO_SETTINGS_MODULE: config.settings.prod
           SECRET_KEY: ci-only-${{ github.run_id }}-${{ github.sha }}
           ALLOWED_HOSTS: example.com
       - name: Tests (PostGIS + Redis)
         run: pytest --cov=apps --cov-report=term-missing:skip-covered --cov-report=xml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: backend-coverage, path: backend/coverage.xml, if-no-files-found: ignore }
 
@@ -69,7 +69,7 @@ jobs:
       run: { working-directory: frontend }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -112,12 +112,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: GeoDjango system libraries
         run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin libgdal-dev
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
           cache-dependency-path: backend/requirements*.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -149,7 +149,7 @@ jobs:
       - name: Server logs
         if: failure()
         run: tail -n 100 django.log next.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
@@ -178,15 +178,21 @@ jobs:
         run: cp .env.prod.example .env.prod && docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
       - uses: docker/setup-buildx-action@v3
       - name: Build API image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: backend
           platforms: linux/${{ matrix.arch }}
-          push: false
+          load: true
+          tags: nearby-api:ci
           cache-from: type=gha,scope=api-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=api-${{ matrix.arch }}
+      - name: Deploy checks inside the production image (fail on warnings)
+        run: >
+          docker run --rm -e DJANGO_SETTINGS_MODULE=config.settings.prod
+          -e SECRET_KEY=ci-only-${{ github.run_id }}-${{ github.sha }} -e ALLOWED_HOSTS=example.com
+          nearby-api:ci python manage.py check --deploy --fail-level WARNING
       - name: Build web image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: frontend
           platforms: linux/${{ matrix.arch }}
