@@ -58,7 +58,7 @@ jobs:
           ALLOWED_HOSTS: example.com
       - name: Tests (PostGIS + Redis)
         run: pytest --cov=apps --cov-report=term-missing:skip-covered --cov-report=xml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: backend-coverage, path: backend/coverage.xml, if-no-files-found: ignore }
 
@@ -149,7 +149,7 @@ jobs:
       - name: Server logs
         if: failure()
         run: tail -n 100 django.log next.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
