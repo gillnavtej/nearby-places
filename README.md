@@ -50,12 +50,6 @@ Tip: press `P` on the map to open the live API panel, which shows response times
 
 ---
 
-## Put it online (free)
-
-Step-by-step guide: **[docs/HOSTING.md](docs/HOSTING.md)**. It uses Vercel (website), Render (API) and Aiven (database), all free and without a credit card, in about 20 minutes.
-
----
-
 ## For developers
 
 | I want to… | Go to |

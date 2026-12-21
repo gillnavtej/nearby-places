@@ -197,7 +197,12 @@ jobs:
       - name: "README quick start works: docker compose up"
         if: matrix.arch == 'amd64'
         run: |
-          docker compose up -d --build --wait --wait-timeout 300
+          docker compose up -d --build
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:3000/api/v1/health/ && break
+            sleep 5
+          done
+          docker compose ps
           curl -fsS http://localhost:3000/api/v1/health/
           curl -fsS -o /dev/null http://localhost:3000/
           curl -fsS http://localhost:3000/api/v1/categories/ | grep -q '"slug":"hospital"'
