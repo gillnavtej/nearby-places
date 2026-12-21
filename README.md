@@ -50,6 +50,26 @@ Tip: press `P` on the map to open the live API panel, which shows response times
 
 ---
 
+## How it's built
+
+```
+Browser ──> Next.js website ──/api/v1──> Django REST API ──> PostgreSQL + PostGIS
+            (map, admin)                      ├──> Redis (cache + rate limits)
+                                              └──> Celery worker (bulk imports)
+```
+
+- **Layered backend:** views (HTTP only) → services (business rules) → repositories (all database and geo queries), with settings per environment (`dev`, `test`, `prod`) read from environment variables.
+- **Geospatial search:** a PostGIS `geography` column with a GiST index; nearby search uses `ST_DWithin` + `ST_Distance`, sorted by real distance with keyset pagination.
+- **Caching:** Redis caches public reads (map area, nearby, details, categories) with keys rounded to ~11 m. One version counter expires everything after any admin change, and if Redis is down the API keeps working from the database.
+- **Rate limiting:** per IP for public endpoints and per user for admin, with separate limits for sign-in and token refresh; `X-RateLimit-*` headers, and a friendly countdown on the site.
+- **Security:** JWT for admins, with the refresh token in an httpOnly cookie and rotated on use; sign-in lockout; strict input validation; one consistent error format with request IDs; CSV formula escaping; production settings that refuse weak secrets.
+- **Frontend:** Next.js App Router; TanStack Query for server data and Zustand for map state; Leaflet with category clustering; URL-synced filters; skeletons, offline and rate-limit states.
+- **Production readiness:** structured JSON logs, a health endpoint, Docker images for amd64/arm64, and CI running lint, 88 automated tests and image builds on every push.
+
+Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+---
+
 ## For developers
 
 | I want to… | Go to |
