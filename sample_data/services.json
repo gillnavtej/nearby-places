@@ -1,0 +1,266 @@
+[
+  {
+    "name": "Wakad Wellness Pharmacy",
+    "category": "pharmacies",
+    "additional_categories": [],
+    "latitude": 18.606944,
+    "longitude": 73.749821,
+    "rating": 3.9,
+    "metadata": {
+      "address": "Wakad, Pune",
+      "city": "Pune",
+      "hours": "8 am – 11 pm"
+    }
+  },
+  {
+    "name": "Sahyadri Bank ATM, Camp 2",
+    "category": "atm",
+    "additional_categories": [],
+    "latitude": 18.521109,
+    "longitude": 73.889966,
+    "rating": 3.6,
+    "metadata": {
+      "address": "Camp, Pune",
+      "city": "Pune",
+      "hours": "Open 24 hours"
+    }
+  },
+  {
+    "name": "Wakad Multispeciality Hospital 5",
+    "category": "hospital",
+    "additional_categories": [
+      "atm"
+    ],
+    "latitude": 18.589884,
+    "longitude": 73.752734,
+    "rating": 4.4,
+    "metadata": {
+      "address": "Wakad, Pune",
+      "city": "Pune",
+      "hours": "8 am – 10 pm",
+      "phone": "+91 20 2529865"
+    }
+  },
+  {
+    "name": "Koregaon Park Book Depot",
+    "category": "shop",
+    "additional_categories": [],
+    "latitude": 18.541449,
+    "longitude": 73.885564,
+    "rating": 3.8,
+    "metadata": {
+      "address": "Koregaon Park, Pune",
+      "city": "Pune",
+      "hours": "9 am – 9 pm"
+    }
+  },
+  {
+    "name": "Viman Nagar Fuel Station",
+    "category": "petrol-pumps",
+    "additional_categories": [],
+    "latitude": 18.559179,
+    "longitude": 73.91123,
+    "rating": 3.3,
+    "metadata": {
+      "address": "Viman Nagar, Pune",
+      "city": "Pune"
+    }
+  },
+  {
+    "name": "Viman Nagar Care Hospital 2",
+    "category": "hospital",
+    "additional_categories": [
+      "atm"
+    ],
+    "latitude": 18.565607,
+    "longitude": 73.913287,
+    "rating": 4.7,
+    "metadata": {
+      "address": "Viman Nagar, Pune",
+      "city": "Pune",
+      "hours": "8 am – 10 pm",
+      "phone": "+91 20 5242310"
+    }
+  },
+  {
+    "name": "Metro Bank ATM, Shivajinagar",
+    "category": "atm",
+    "additional_categories": [],
+    "latitude": 18.540607,
+    "longitude": 73.846217,
+    "rating": 4.2,
+    "metadata": {
+      "address": "Shivajinagar, Pune",
+      "city": "Pune",
+      "hours": "Open 24 hours"
+    }
+  },
+  {
+    "name": "Koregaon Park Post Office 3",
+    "category": "other",
+    "additional_categories": [],
+    "latitude": 18.53409,
+    "longitude": 73.897897,
+    "rating": null,
+    "metadata": {
+      "address": "Koregaon Park, Pune",
+      "city": "Pune"
+    }
+  },
+  {
+    "name": "Wakad Hardware Store",
+    "category": "shop",
+    "additional_categories": [],
+    "latitude": 18.604248,
+    "longitude": 73.7731,
+    "rating": 4.4,
+    "metadata": {
+      "address": "Wakad, Pune",
+      "city": "Pune",
+      "hours": "9 am – 9 pm"
+    }
+  },
+  {
+    "name": "Sahyadri Bank ATM, Hadapsar 6",
+    "category": "atm",
+    "additional_categories": [],
+    "latitude": 18.517502,
+    "longitude": 73.934152,
+    "rating": 2.8,
+    "metadata": {
+      "address": "Hadapsar, Pune",
+      "city": "Pune",
+      "hours": "Open 24 hours"
+    }
+  },
+  {
+    "name": "Panchavati General Store 4",
+    "category": "shop",
+    "additional_categories": [],
+    "latitude": 20.014519,
+    "longitude": 73.788066,
+    "rating": 3.3,
+    "metadata": {
+      "address": "Panchavati, Nashik",
+      "city": "Nashik",
+      "hours": "9 am – 9 pm"
+    }
+  },
+  {
+    "name": "Pathardi Phata Care Hospital",
+    "category": "hospital",
+    "additional_categories": [
+      "atm"
+    ],
+    "latitude": 19.944227,
+    "longitude": 73.765425,
+    "rating": 3.8,
+    "metadata": {
+      "address": "Pathardi Phata, Nashik",
+      "city": "Nashik",
+      "hours": "Open 24 hours",
+      "phone": "+91 253 7340082"
+    }
+  },
+  {
+    "name": "Pathardi Phata Pharmacy 5",
+    "category": "pharmacies",
+    "additional_categories": [],
+    "latitude": 19.937655,
+    "longitude": 73.752184,
+    "rating": 3.3,
+    "metadata": {
+      "address": "Pathardi Phata, Nashik",
+      "city": "Nashik",
+      "hours": "8 am – 11 pm"
+    }
+  },
+  {
+    "name": "Nashik Road Mobile Store",
+    "category": "shop",
+    "additional_categories": [],
+    "latitude": 19.944345,
+    "longitude": 73.835577,
+    "rating": 3.7,
+    "metadata": {
+      "address": "Nashik Road, Nashik",
+      "city": "Nashik",
+      "hours": "9 am – 9 pm"
+    }
+  },
+  {
+    "name": "Godavari Bank ATM, Gangapur Road",
+    "category": "atm",
+    "additional_categories": [],
+    "latitude": 20.006454,
+    "longitude": 73.750807,
+    "rating": 4.5,
+    "metadata": {
+      "address": "Gangapur Road, Nashik",
+      "city": "Nashik",
+      "hours": "Open 24 hours"
+    }
+  },
+  {
+    "name": "Pathardi Phata Fuel Station 9",
+    "category": "petrol-pumps",
+    "additional_categories": [],
+    "latitude": 19.93658,
+    "longitude": 73.755648,
+    "rating": 4.6,
+    "metadata": {
+      "address": "Pathardi Phata, Nashik",
+      "city": "Nashik"
+    }
+  },
+  {
+    "name": "Pathardi Phata Highway Fuels 6",
+    "category": "petrol-pumps",
+    "additional_categories": [],
+    "latitude": 19.947519,
+    "longitude": 73.761059,
+    "rating": 3.3,
+    "metadata": {
+      "address": "Pathardi Phata, Nashik",
+      "city": "Nashik"
+    }
+  },
+  {
+    "name": "College Road Kirana Store 4",
+    "category": "shop",
+    "additional_categories": [],
+    "latitude": 20.002191,
+    "longitude": 73.768628,
+    "rating": 4.9,
+    "metadata": {
+      "address": "College Road, Nashik",
+      "city": "Nashik",
+      "hours": "9 am – 9 pm"
+    }
+  },
+  {
+    "name": "Ambad Police Chowki 2",
+    "category": "other",
+    "additional_categories": [],
+    "latitude": 19.940777,
+    "longitude": 73.734196,
+    "rating": 3.6,
+    "metadata": {
+      "address": "Ambad, Nashik",
+      "city": "Nashik"
+    }
+  },
+  {
+    "name": "Satpur Hardware Store 6",
+    "category": "shop",
+    "additional_categories": [],
+    "latitude": 20.015618,
+    "longitude": 73.732105,
+    "rating": 4.9,
+    "metadata": {
+      "address": "Satpur, Nashik",
+      "city": "Nashik",
+      "hours": "9 am – 9 pm"
+    }
+  }
+]

@@ -1,0 +1,53 @@
+# Local development services. `docker compose up -d db redis` is enough when running Django and
+# Next.js directly; `docker compose --profile full up` also runs the API and a Celery worker.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: nearby
+      POSTGRES_USER: nearby
+      POSTGRES_PASSWORD: nearby
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nearby"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  api:
+    profiles: [full]
+    build: ./backend
+    # First start: migrate, seed 1,500 Pune/Nashik services, create admin/admin12345 (dev only).
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_services --if-empty &&
+             (python manage.py createsuperuser --noinput || true) &&
+             python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DATABASE_URL: postgis://nearby:nearby@db:5432/nearby
+      REDIS_URL: redis://redis:6379
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DEBUG: "true"
+      ALLOWED_HOSTS: "*"
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      IMPORTS_RUN_INLINE: "false"
+      DJANGO_SUPERUSER_USERNAME: admin
+      DJANGO_SUPERUSER_PASSWORD: admin12345
+      DJANGO_SUPERUSER_EMAIL: admin@example.com
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+  worker:
+    profiles: [full]
+    build: ./backend
+    command: celery -A config worker -l info --pool=solo
+    environment:
+      DATABASE_URL: postgis://nearby:nearby@db:5432/nearby
+      REDIS_URL: redis://redis:6379
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+    depends_on: [db, redis]
+volumes:
+  pgdata:

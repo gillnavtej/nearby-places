@@ -1,0 +1,4 @@
+name,category,additional_categories,latitude,longitude,rating,metadata
+City Hospital,hospital,atm,18.5204,73.8567,4.3,"{""phone"": ""+91 20 1234 5678"", ""hours"": ""Open 24 hours""}"
+Metro Bank ATM FC Road,atm,,18.5236,73.8412,,
+Baner Supermarket,shop,,18.5590,73.7868,4.1,"{""hours"": ""9 am – 9 pm""}"

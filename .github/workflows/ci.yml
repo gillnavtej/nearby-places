@@ -1,0 +1,188 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    name: Backend · lint + tests
+    runs-on: ubuntu-24.04
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_DB: nearby, POSTGRES_USER: nearby, POSTGRES_PASSWORD: nearby }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nearby" --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgis://nearby:nearby@localhost:5432/nearby
+      REDIS_URL: redis://localhost:6379
+    defaults:
+      run: { working-directory: backend }
+    steps:
+      - uses: actions/checkout@v4
+      - name: GeoDjango system libraries
+        run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin libgdal-dev
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check . && ruff format --check .
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+      - name: Production settings pass Django's deploy checks
+        run: python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          SECRET_KEY: ci-only-${{ github.run_id }}-${{ github.sha }}
+          ALLOWED_HOSTS: example.com
+      - name: Tests (PostGIS + Redis)
+        run: pytest --cov=apps --cov-report=term-missing:skip-covered --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: backend-coverage, path: backend/coverage.xml, if-no-files-found: ignore }
+
+  frontend:
+    name: Frontend · lint + types + unit tests + build
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env: { NEXT_TELEMETRY_DISABLED: "1" }
+
+  e2e:
+    name: End-to-end · Playwright (desktop + phone)
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_DB: nearby, POSTGRES_USER: nearby, POSTGRES_PASSWORD: nearby }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nearby" --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgis://nearby:nearby@localhost:5432/nearby
+      REDIS_URL: redis://localhost:6379
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      IMPORTS_RUN_INLINE: "true"
+      GEOCODING_ENABLED: "false"
+      THROTTLE_BULK: 100/hour
+      THROTTLE_REPORT: 100/hour
+      # Throwaway account that exists only inside this CI run.
+      DJANGO_SUPERUSER_USERNAME: admin
+      DJANGO_SUPERUSER_PASSWORD: admin12345
+      DJANGO_SUPERUSER_EMAIL: admin@example.com
+    steps:
+      - uses: actions/checkout@v4
+      - name: GeoDjango system libraries
+        run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin libgdal-dev
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Start the API with demo data
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          python manage.py migrate --noinput
+          python manage.py seed_services
+          python manage.py createsuperuser --noinput
+          nohup python manage.py runserver 0.0.0.0:8000 > ../django.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/api/v1/health/ && break; sleep 2; done
+      - name: Build and start the frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public
+          nohup node .next/standalone/server.js > ../next.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/v1/health/ && break; sleep 2; done
+        env: { NEXT_TELEMETRY_DISABLED: "1", PORT: "3000", HOSTNAME: "0.0.0.0" }
+      - name: Install Playwright's Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run end-to-end tests
+        working-directory: frontend
+        run: npx playwright test
+      - name: Server logs
+        if: failure()
+        run: tail -n 100 django.log next.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  docker:
+    name: Docker · production images build (amd64 + arm64)
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production Compose file is valid
+        run: cp .env.prod.example .env.prod && docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          # arm64 is what the Oracle Always Free server runs; built under emulation, so only on main.
+          platforms: ${{ github.ref == 'refs/heads/main' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          platforms: ${{ github.ref == 'refs/heads/main' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web

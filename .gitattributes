@@ -1,0 +1,11 @@
+# Keep Unix line endings for anything that runs on Linux, even when committed from Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+Caddyfile text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+# Sample CSVs keep Windows line endings on purpose: realistic Excel exports for the upload tests.
+sample_data/*.csv -text

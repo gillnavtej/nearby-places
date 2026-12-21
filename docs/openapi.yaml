@@ -1,0 +1,1827 @@
+openapi: 3.0.3
+info:
+  title: Nearby Services API
+  version: 1.0.0
+  description: Discover nearby services. Public read API, admin write API (JWT).
+paths:
+  /api/v1/admin/bulk-jobs/:
+    get:
+      operationId: admin_bulk_jobs_list
+      summary: Last 20 import jobs
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobSummary'
+          description: ''
+  /api/v1/admin/bulk-jobs/{id}/:
+    get:
+      operationId: admin_bulk_jobs_detail
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+          description: ''
+  /api/v1/admin/bulk-jobs/{id}/errors.csv:
+    get:
+      operationId: admin_bulk_jobs_errors.csv_retrieve
+      summary: Failed rows as CSV
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/admin/categories/:
+    get:
+      operationId: admin_categories_list
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryAdmin'
+          description: ''
+    post:
+      operationId: admin_categories_create
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryAdmin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryAdmin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryAdmin'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryAdmin'
+          description: ''
+  /api/v1/admin/categories/{slug}/:
+    get:
+      operationId: admin_categories_retrieve
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryAdmin'
+          description: ''
+    put:
+      operationId: admin_categories_update
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryAdmin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryAdmin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryAdmin'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryAdmin'
+          description: ''
+    patch:
+      operationId: admin_categories_partial_update
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryAdmin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryAdmin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryAdmin'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryAdmin'
+          description: ''
+    delete:
+      operationId: admin_categories_destroy
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/categories/{slug}/merge/:
+    post:
+      operationId: admin_categories_merge_create
+      summary: Merge category into another
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Merge'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Merge'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Merge'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryAdmin'
+          description: ''
+  /api/v1/admin/reports/:
+    get:
+      operationId: admin_reports_list
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - dismissed
+          - open
+          - resolved
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/admin/reports/{id}/:
+    patch:
+      operationId: admin_reports_partial_update
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReportStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReportStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReportStatus'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/admin/services/:
+    get:
+      operationId: admin_services_list
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Comma-separated category or group slugs; union; groups include
+          children.
+      - in: query
+        name: ordering
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - active
+          - all
+          - deleted
+          - needs_category
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminService'
+          description: ''
+    post:
+      operationId: admin_services_create
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServiceWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/admin/services/{id}/:
+    get:
+      operationId: admin_services_detail
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+    put:
+      operationId: admin_services_update
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicePatch'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServicePatch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServicePatch'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    patch:
+      operationId: admin_services_partial_update
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedServicePatch'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedServicePatch'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedServicePatch'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+    delete:
+      operationId: admin_services_destroy
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      summary: Soft delete
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/services/{id}/restore/:
+    post:
+      operationId: admin_services_restore_create
+      summary: Restore a deleted service
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminService'
+          description: ''
+  /api/v1/admin/services/bulk-upload/:
+    post:
+      operationId: admin_services_bulk_upload_create
+      summary: Bulk upload CSV / JSON (async job)
+      tags:
+      - admin
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BulkUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobSummary'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/admin/services/export/:
+    get:
+      operationId: admin_services_export_retrieve
+      summary: Export CSV (import format)
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/admin/stats/:
+    get:
+      operationId: admin_stats_retrieve
+      summary: Dashboard stats
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      summary: Admin login
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      summary: Logout (blacklist refresh)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Logout'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      summary: Current admin
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      summary: Refresh tokens (rotating)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Refresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: categories_retrieve
+      description: Active categories with counts of active services (optionally within
+        a bbox).
+      summary: Categories with counts
+      parameters:
+      - in: query
+        name: bbox
+        schema:
+          type: string
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryList'
+          description: ''
+  /api/v1/geocode/:
+    get:
+      operationId: geocode_retrieve
+      summary: Place search (Nominatim proxy, cached, 1 req/s globally)
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Geocode'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      summary: Health check
+      tags:
+      - public
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/services/:
+    get:
+      operationId: services_list
+      description: GET /services/ — viewport (bbox) markers, name search (q), category
+        filter, cursor paging.
+      summary: List services (viewport, name search)
+      parameters:
+      - in: query
+        name: bbox
+        schema:
+          type: string
+        description: minLng,minLat,maxLng,maxLat
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Comma-separated category or group slugs; union; groups include
+          children.
+      - in: query
+        name: cursor
+        schema:
+          type: string
+      - in: query
+        name: fields
+        schema:
+          type: string
+          enum:
+          - full
+          - marker
+      - in: query
+        name: from
+        schema:
+          type: string
+        description: lat,lng — adds distance_km
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Name contains (2–200 chars, all words)
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/services/{id}/:
+    get:
+      operationId: services_detail
+      summary: Service details
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: double
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/services/{id}/reports/:
+    post:
+      operationId: services_reports_create
+      description: Rejects JSON bodies above JSON_BODY_LIMIT (SEC-3).
+      summary: Report an issue with a listing
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - public
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/services/nearby/:
+    get:
+      operationId: services_nearby
+      description: GET /services/nearby/ — within radius, nearest first, with distance_km.
+      summary: 'Nearby search: within radius, nearest first'
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Comma-separated category or group slugs; union; groups include
+          children.
+      - in: query
+        name: cursor
+        schema:
+          type: string
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+        required: true
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: double
+        required: true
+      - in: query
+        name: radius_km
+        schema:
+          type: number
+          format: double
+        description: 0.1–50
+        required: true
+      tags:
+      - public
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NearbyList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: ''
+components:
+  schemas:
+    AdminService:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        primary_category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        categories:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        rating:
+          type: number
+          format: double
+          nullable: true
+        metadata: {}
+        distance_km:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        is_active:
+          type: boolean
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+      required:
+      - categories
+      - created_at
+      - distance_km
+      - id
+      - latitude
+      - longitude
+      - name
+      - primary_category
+      - rating
+      - updated_at
+    BulkUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        unknown_categories:
+          $ref: '#/components/schemas/UnknownCategoriesEnum'
+      required:
+      - file
+    CategoryAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        group:
+          type: string
+          nullable: true
+        icon:
+          type: string
+          maxLength: 40
+        color:
+          type: string
+          maxLength: 7
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        is_active:
+          type: boolean
+        aliases:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+          readOnly: true
+        created_from_import:
+          type: boolean
+          readOnly: true
+        service_count:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - aliases
+      - created_at
+      - created_from_import
+      - id
+      - name
+      - service_count
+      - slug
+    CategoryList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryPublic'
+      required:
+      - results
+    CategoryMini:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        icon:
+          type: string
+          maxLength: 40
+        color:
+          type: string
+          maxLength: 7
+      required:
+      - name
+      - slug
+    CategoryPublic:
+      type: object
+      properties:
+        slug:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        icon:
+          type: string
+          maxLength: 40
+        color:
+          type: string
+          maxLength: 7
+        group:
+          type: string
+          readOnly: true
+        count:
+          type: integer
+          readOnly: true
+          default: 0
+      required:
+      - count
+      - group
+      - name
+      - slug
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          additionalProperties: {}
+        request_id:
+          type: string
+      required:
+      - error
+      - request_id
+    Geocode:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        attribution:
+          type: string
+      required:
+      - attribution
+      - results
+    ImportStatusEnum:
+      enum:
+      - queued
+      - processing
+      - completed
+      - failed
+      type: string
+      description: |-
+        * `queued` - Queued
+        * `processing` - Processing
+        * `completed` - Completed
+        * `failed` - Failed
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uploaded_by:
+          type: string
+          readOnly: true
+        file_name:
+          type: string
+          maxLength: 255
+        file_format:
+          type: string
+          maxLength: 4
+        file_hash:
+          type: string
+          maxLength: 64
+        unknown_categories:
+          type: string
+          maxLength: 10
+        status:
+          $ref: '#/components/schemas/ImportStatusEnum'
+        total:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        processed:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        imported:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        duplicates:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        failed:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        errors: {}
+        warnings: {}
+        categories_created: {}
+        error_message:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - file_format
+      - file_hash
+      - file_name
+      - id
+      - uploaded_by
+    JobSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uploaded_by:
+          type: string
+          readOnly: true
+        file_name:
+          type: string
+          maxLength: 255
+        file_format:
+          type: string
+          maxLength: 4
+        file_hash:
+          type: string
+          maxLength: 64
+        unknown_categories:
+          type: string
+          maxLength: 10
+        status:
+          $ref: '#/components/schemas/ImportStatusEnum'
+        total:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        processed:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        imported:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        duplicates:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        failed:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        warnings: {}
+        categories_created: {}
+        error_message:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - file_format
+      - file_hash
+      - file_name
+      - id
+      - uploaded_by
+    Login:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          maxLength: 256
+      required:
+      - password
+      - username
+    Logout:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    Merge:
+      type: object
+      properties:
+        into:
+          type: string
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - into
+    NearbyList:
+      type: object
+      properties:
+        count:
+          type: integer
+          nullable: true
+        next_cursor:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+      required:
+      - count
+      - next_cursor
+      - results
+    PatchedCategoryAdmin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 100
+        group:
+          type: string
+          nullable: true
+        icon:
+          type: string
+          maxLength: 40
+        color:
+          type: string
+          maxLength: 7
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        is_active:
+          type: boolean
+        aliases:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+          readOnly: true
+        created_from_import:
+          type: boolean
+          readOnly: true
+        service_count:
+          type: integer
+          readOnly: true
+          default: 0
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedReportStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ReportStatusStatusEnum'
+    PatchedServicePatch:
+      type: object
+      description: Read-only fields (id, created_at, version, is_active) are simply
+        not accepted (SEC-1).
+      properties:
+        name:
+          type: string
+          maxLength: 250
+        primary_category:
+          type: string
+          maxLength: 100
+        additional_categories:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        rating:
+          type: string
+          nullable: true
+        metadata: {}
+        version:
+          type: integer
+    Refresh:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        service_id:
+          type: string
+          format: uuid
+          readOnly: true
+        service_name:
+          type: string
+          readOnly: true
+        service_active:
+          type: boolean
+          readOnly: true
+        reason:
+          $ref: '#/components/schemas/ReportReasonEnum'
+        note:
+          type: string
+          maxLength: 500
+        status:
+          $ref: '#/components/schemas/ReportStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        reports_for_service:
+          type: integer
+          readOnly: true
+          default: 1
+      required:
+      - created_at
+      - id
+      - reason
+      - reports_for_service
+      - service_active
+      - service_id
+      - service_name
+    ReportCreate:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/ReportCreateReasonEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - reason
+    ReportCreateReasonEnum:
+      enum:
+      - closed
+      - wrong_location
+      - wrong_details
+      - other
+      type: string
+      description: |-
+        * `closed` - closed
+        * `wrong_location` - wrong_location
+        * `wrong_details` - wrong_details
+        * `other` - other
+    ReportReasonEnum:
+      enum:
+      - closed
+      - wrong_location
+      - wrong_details
+      - other
+      type: string
+      description: |-
+        * `closed` - Closed
+        * `wrong_location` - Wrong location
+        * `wrong_details` - Wrong details
+        * `other` - Other
+    ReportStatusEnum:
+      enum:
+      - open
+      - resolved
+      - dismissed
+      type: string
+      description: |-
+        * `open` - Open
+        * `resolved` - Resolved
+        * `dismissed` - Dismissed
+    ReportStatusStatusEnum:
+      enum:
+      - open
+      - resolved
+      - dismissed
+      type: string
+      description: |-
+        * `open` - open
+        * `resolved` - resolved
+        * `dismissed` - dismissed
+    Service:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        primary_category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryMini'
+          readOnly: true
+        categories:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        rating:
+          type: number
+          format: double
+          nullable: true
+        metadata: {}
+        distance_km:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - categories
+      - created_at
+      - distance_km
+      - id
+      - latitude
+      - longitude
+      - name
+      - primary_category
+      - rating
+      - updated_at
+    ServiceList:
+      type: object
+      properties:
+        count:
+          type: integer
+          nullable: true
+        next_cursor:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+      required:
+      - count
+      - next_cursor
+      - results
+    ServicePatch:
+      type: object
+      description: Read-only fields (id, created_at, version, is_active) are simply
+        not accepted (SEC-1).
+      properties:
+        name:
+          type: string
+          maxLength: 250
+        primary_category:
+          type: string
+          maxLength: 100
+        additional_categories:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        rating:
+          type: string
+          nullable: true
+        metadata: {}
+        version:
+          type: integer
+    ServiceWrite:
+      type: object
+      description: Read-only fields (id, created_at, version, is_active) are simply
+        not accepted (SEC-1).
+      properties:
+        name:
+          type: string
+          maxLength: 250
+        primary_category:
+          type: string
+          maxLength: 100
+        additional_categories:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        rating:
+          type: string
+          nullable: true
+        metadata: {}
+        version:
+          type: integer
+      required:
+      - latitude
+      - longitude
+      - name
+      - primary_category
+    UnknownCategoriesEnum:
+      enum:
+      - create
+      - reject
+      type: string
+      description: |-
+        * `create` - create
+        * `reject` - reject
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

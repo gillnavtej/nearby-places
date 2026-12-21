@@ -1,0 +1,102 @@
+# Production stack for one server (built for an Oracle Cloud Always Free Arm VM; also runs on x86).
+#   cp .env.prod.example .env.prod   # then fill it in
+#   bash deploy/deploy.sh
+# Caddy terminates HTTPS and routes:
+#   /api/v1/*, /django-admin/*, /static/*  -> api (Django)
+#   everything else                         -> web (Next.js)
+name: nearby
+
+x-restart: &restart
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  caddy:
+    <<: *restart
+    image: caddy:2.8-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env.prod}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: { condition: service_started }
+      api: { condition: service_healthy }
+
+  web:
+    <<: *restart
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_TILE_URL: ${NEXT_PUBLIC_TILE_URL:-}
+        API_PROXY_TARGET: http://api:8000
+    environment:
+      API_URL_INTERNAL: http://api:8000/api/v1
+      API_PROXY_TARGET: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    <<: *restart
+    build: ./backend
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_services --if-empty &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers ${GUNICORN_WORKERS:-3} --timeout 60 --access-logfile -"
+    env_file: .env.prod
+    environment: &api_env
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      # "api" and "localhost" let the Next.js server and health checks reach Django inside Docker.
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS},api,localhost
+      DATABASE_URL: postgis://${POSTGRES_USER:-nearby}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-nearby}
+      REDIS_URL: redis://redis:6379/0
+      NUM_PROXIES: "1"
+      IMPORTS_RUN_INLINE: "false"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *restart
+    build: ./backend
+    command: celery -A config worker -l info --concurrency 2
+    env_file: .env.prod
+    environment: *api_env
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  db:
+    <<: *restart
+    # Multi-arch (amd64 + arm64) PostGIS build; the official postgis/postgis image has no arm64 build.
+    image: imresamu/postgis:16-3.6.1-alpine3.22
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nearby}
+      POSTGRES_USER: ${POSTGRES_USER:-nearby}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    command: postgres -c shared_buffers=512MB -c effective_cache_size=2GB -c work_mem=16MB
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nearby} -d ${POSTGRES_DB:-nearby}"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
