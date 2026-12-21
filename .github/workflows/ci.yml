@@ -174,8 +174,10 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
-      - name: Production Compose file is valid
-        run: cp .env.prod.example .env.prod && docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
+      - name: Compose files are valid
+        run: |
+          docker compose config -q
+          cp .env.prod.example .env.prod && docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
       - uses: docker/setup-buildx-action@v3
       - name: Build API image
         uses: docker/build-push-action@v7
@@ -191,6 +193,19 @@ jobs:
           docker run --rm -e DJANGO_SETTINGS_MODULE=config.settings.prod
           -e SECRET_KEY=ci-only-${{ github.run_id }}-${{ github.sha }} -e ALLOWED_HOSTS=example.com
           nearby-api:ci python manage.py check --deploy --fail-level WARNING
+      # The README promises "docker compose up" runs everything; prove it on every push.
+      - name: "README quick start works: docker compose up"
+        if: matrix.arch == 'amd64'
+        run: |
+          docker compose up -d --build --wait --wait-timeout 300
+          curl -fsS http://localhost:3000/api/v1/health/
+          curl -fsS -o /dev/null http://localhost:3000/
+          curl -fsS http://localhost:3000/api/v1/categories/ | grep -q '"slug":"hospital"'
+          curl -fsS -X POST http://localhost:3000/api/auth/login -H 'Content-Type: application/json' \
+            -d '{"username":"admin","password":"admin12345"}' | grep -q '"access"'
+      - name: Compose logs
+        if: failure() && matrix.arch == 'amd64'
+        run: docker compose logs --tail=80
       - name: Build web image
         uses: docker/build-push-action@v7
         with:

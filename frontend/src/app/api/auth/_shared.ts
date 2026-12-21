@@ -6,12 +6,17 @@ export const BACKEND = SERVER_API;
 export const COOKIE = "nearby_refresh";
 const MAX_AGE = 7 * 24 * 3600;
 
-export function withRefreshCookie(resp: NextResponse, refresh: string | null) {
+/** HTTPS-only cookie whenever the site is served over HTTPS (Vercel, Caddy); plain cookie on http://localhost. */
+export function isHttps(req: NextRequest) {
+  return (req.headers.get("x-forwarded-proto") || req.nextUrl.protocol.replace(":", "")) === "https";
+}
+
+export function withRefreshCookie(resp: NextResponse, refresh: string | null, secure = true) {
   if (refresh) {
     resp.cookies.set(COOKIE, refresh, {
       httpOnly: true,
       sameSite: "strict",
-      secure: process.env.NODE_ENV === "production",
+      secure,
       path: "/",
       maxAge: MAX_AGE,
     });

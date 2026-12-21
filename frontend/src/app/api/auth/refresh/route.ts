@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { clientHeaders, COOKIE, forward, withRefreshCookie } from "../_shared";
+import { clientHeaders, COOKIE, forward, isHttps, withRefreshCookie } from "../_shared";
 
 /**
  * Refresh tokens are single-use (rotated and blacklisted on the API). Two refreshes that leave the browser
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   try {
     const { status, data } = await rotate(refresh, clientHeaders(req));
     if (status !== 200 || !data?.access) return withRefreshCookie(NextResponse.json(data, { status: 401 }), null);
-    return withRefreshCookie(NextResponse.json({ access: data.access }), data.refresh ?? refresh);
+    return withRefreshCookie(NextResponse.json({ access: data.access }), data.refresh ?? refresh, isHttps(req));
   } catch {
     return NextResponse.json({ error: { code: "network_error", message: "Couldn't reach the server." } }, { status: 502 });
   }

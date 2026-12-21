@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { clientHeaders, forward, withRefreshCookie } from "../_shared";
+import { clientHeaders, forward, isHttps, withRefreshCookie } from "../_shared";
 
 /** Proxies login so the refresh token lives only in an httpOnly cookie, never in JS. */
 export async function POST(req: NextRequest) {
@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
       if (retryAfter) resp.headers.set("Retry-After", retryAfter);
       return resp;
     }
-    return withRefreshCookie(NextResponse.json({ access: data.access, user: data.user }), data.refresh);
+    return withRefreshCookie(NextResponse.json({ access: data.access, user: data.user }), data.refresh, isHttps(req));
   } catch {
     return NextResponse.json({ error: { code: "network_error", message: "Couldn't reach the server." } }, { status: 502 });
   }

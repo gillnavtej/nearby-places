@@ -86,7 +86,7 @@ One service running all month fits in Render's 750 free instance hours.
 - The API has 512 MB of memory and a fraction of a CPU: fine for a demo, slow under heavy load.
 - There's no background worker on the free plan, so bulk uploads run inside the API process (`IMPORTS_RUN_INLINE=true`). Files up to 10,000 rows are fine.
 - The cache lives in memory only and starts empty after a restart.
-- Vercel Hobby is for non-commercial use. For a commercial launch, move to paid plans or the one-server Docker setup in the README.
+- Vercel Hobby is for non-commercial use. For a commercial launch, move to paid plans or self-host with Docker Compose (see docs/DEVELOPMENT.md).
 - Aiven's free database has 1 GB of storage, far more than the demo data needs.
 
 ## Troubleshooting

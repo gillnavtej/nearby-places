@@ -1,6 +1,67 @@
-# Local development services. `docker compose up -d db redis` is enough when running Django and
-# Next.js directly; `docker compose --profile full up` also runs the API and a Celery worker.
+# Run the whole app with one command (only Docker Desktop needed):
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3000 — admin panel at /admin (admin / admin12345, local only).
+# The first start builds the images (a few minutes), creates the database and loads
+# 1,500 demo services for Pune and Nashik.
+#
+# Developing without Docker for the app itself? Start only the database and cache:
+#   docker compose up -d db redis
 services:
+  web:
+    build:
+      context: ./frontend
+      args:
+        API_PROXY_TARGET: http://api:8000   # the browser calls /api/v1 on :3000; Next.js forwards it here
+    environment:
+      API_URL_INTERNAL: http://api:8000/api/v1
+      API_PROXY_TARGET: http://api:8000
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    build: ./backend
+    # First start: create tables, load demo data, create the local admin account.
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_services --if-empty &&
+             (python manage.py createsuperuser --noinput 2>/dev/null || true) &&
+             python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DATABASE_URL: postgis://nearby:nearby@db:5432/nearby
+      REDIS_URL: redis://redis:6379
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DEBUG: "true"
+      ALLOWED_HOSTS: "*"
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      IMPORTS_RUN_INLINE: "false"
+      DJANGO_SUPERUSER_USERNAME: admin
+      DJANGO_SUPERUSER_PASSWORD: admin12345   # local demo account only
+      DJANGO_SUPERUSER_EMAIL: admin@example.com
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  worker:
+    build: ./backend
+    command: celery -A config worker -l info --pool=solo
+    environment:
+      DATABASE_URL: postgis://nearby:nearby@db:5432/nearby
+      REDIS_URL: redis://redis:6379
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+    healthcheck: { disable: true }
+    depends_on:
+      api: { condition: service_healthy }
+
   db:
     image: postgis/postgis:16-3.4
     environment:
@@ -13,41 +74,10 @@ services:
       test: ["CMD-SHELL", "pg_isready -U nearby"]
       interval: 5s
       retries: 10
+
   redis:
     image: redis:7-alpine
     ports: ["6379:6379"]
-  api:
-    profiles: [full]
-    build: ./backend
-    # First start: migrate, seed 1,500 Pune/Nashik services, create admin/admin12345 (dev only).
-    command: >
-      sh -c "python manage.py migrate &&
-             python manage.py seed_services --if-empty &&
-             (python manage.py createsuperuser --noinput || true) &&
-             python manage.py runserver 0.0.0.0:8000"
-    environment:
-      DATABASE_URL: postgis://nearby:nearby@db:5432/nearby
-      REDIS_URL: redis://redis:6379
-      DJANGO_SETTINGS_MODULE: config.settings.dev
-      DEBUG: "true"
-      ALLOWED_HOSTS: "*"
-      CORS_ALLOWED_ORIGINS: http://localhost:3000
-      IMPORTS_RUN_INLINE: "false"
-      DJANGO_SUPERUSER_USERNAME: admin
-      DJANGO_SUPERUSER_PASSWORD: admin12345
-      DJANGO_SUPERUSER_EMAIL: admin@example.com
-    ports: ["8000:8000"]
-    depends_on:
-      db: {condition: service_healthy}
-      redis: {condition: service_started}
-  worker:
-    profiles: [full]
-    build: ./backend
-    command: celery -A config worker -l info --pool=solo
-    environment:
-      DATABASE_URL: postgis://nearby:nearby@db:5432/nearby
-      REDIS_URL: redis://redis:6379
-      DJANGO_SETTINGS_MODULE: config.settings.dev
-    depends_on: [db, redis]
+
 volumes:
   pgdata:
