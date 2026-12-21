@@ -160,29 +160,36 @@ jobs:
           retention-days: 7
 
   docker:
-    name: Docker · production images build (amd64 + arm64)
+    name: Docker · production images (${{ matrix.arch }})
     needs: [backend, frontend]
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          # Native Arm runner (free for public repos): the Oracle Always Free server is arm64.
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Production Compose file is valid
         run: cp .env.prod.example .env.prod && docker compose -f docker-compose.prod.yml --env-file .env.prod config -q
-      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - name: Build API image
         uses: docker/build-push-action@v6
         with:
           context: backend
-          # arm64 is what the Oracle Always Free server runs; built under emulation, so only on main.
-          platforms: ${{ github.ref == 'refs/heads/main' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          platforms: linux/${{ matrix.arch }}
           push: false
-          cache-from: type=gha,scope=api
-          cache-to: type=gha,mode=max,scope=api
+          cache-from: type=gha,scope=api-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=api-${{ matrix.arch }}
       - name: Build web image
         uses: docker/build-push-action@v6
         with:
           context: frontend
-          platforms: ${{ github.ref == 'refs/heads/main' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
+          platforms: linux/${{ matrix.arch }}
           push: false
-          cache-from: type=gha,scope=web
-          cache-to: type=gha,mode=max,scope=web
+          cache-from: type=gha,scope=web-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=web-${{ matrix.arch }}

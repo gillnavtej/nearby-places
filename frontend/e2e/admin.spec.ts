@@ -52,6 +52,8 @@ test.describe("admin", () => {
   test("add, delete with undo, and restore a service", async () => {
     const name = `E2E Clinic ${stamp()}`;
     await page.goto("/admin/services/new");
+    // Categories load after the page; wait for them before picking one (slow CI runners).
+    await expect(page.locator('#cat option[value="hospital"]')).toHaveCount(1, { timeout: 20_000 });
     await page.getByLabel("Name", { exact: true }).fill(name);
     await page.getByLabel("Primary category").selectOption("hospital");
     await page.getByLabel("Latitude").fill("18.5301");
@@ -76,6 +78,7 @@ test.describe("admin", () => {
 
   test("form validation catches bad coordinates", async () => {
     await page.goto("/admin/services/new");
+    await expect(page.locator('#cat option[value="atm"]')).toHaveCount(1, { timeout: 20_000 });
     await page.getByLabel("Name", { exact: true }).fill("Bad coords");
     await page.getByLabel("Primary category").selectOption("atm");
     await page.getByLabel("Latitude").fill("18,52");
