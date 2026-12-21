@@ -18,6 +18,9 @@ type UIState = {
   perfOpen: boolean;
   rate: RateInfo | null;
   blockedUntil: number | null;
+  /** The API isn't answering yet (free hosting wakes it on the first request). */
+  waking: boolean;
+  setWaking: (v: boolean) => void;
   /** Desktop results card hidden to the left edge. */
   panelCollapsed: boolean;
   legendOpen: boolean;
@@ -75,6 +78,8 @@ export const useUI = create<UIState>((set) => ({
   perfOpen: true,
   rate: null,
   blockedUntil: null,
+  waking: false,
+  setWaking: (waking) => set((s) => (s.waking === waking ? s : { waking })),
   panelCollapsed: false,
   legendOpen: true,
   sheet: "half",

@@ -41,6 +41,7 @@ export async function apiFetch<T = unknown>(path: string, opts: Options = {}): P
     resp = await fetch(url, { ...opts, headers, signal: controller.signal });
   } catch (err) {
     if (opts.signal?.aborted) throw err;
+    if (typeof window !== "undefined") useUI.getState().setWaking(true);
     throw new ApiError(0, null);
   } finally {
     clearTimeout(timer);
@@ -72,6 +73,12 @@ export async function apiFetch<T = unknown>(path: string, opts: Options = {}): P
   } catch {
     body = null;
   }
+  // Our API always answers errors with a JSON envelope. A 5xx without one came from a proxy in front of it
+  // (Vercel, Render, Next.js): the API isn't answering yet, e.g. a free-tier instance waking up.
+  const hasEnvelope = typeof body === "object" && body !== null && "error" in body;
+  const upstreamDown = resp.status >= 500 && !hasEnvelope;
+  if (typeof window !== "undefined") useUI.getState().setWaking(upstreamDown);
+  if (upstreamDown) throw new ApiError(503, null);
   if (!resp.ok) {
     const retryAfter = Number(resp.headers.get("Retry-After")) || (resp.status === 429 ? 30 : undefined); // RL-4
     if (resp.status === 429 && typeof window !== "undefined" && retryAfter && !path.includes("/auth/") && !path.includes("/admin/")) {
@@ -91,9 +98,17 @@ export const qs = (params: Record<string, string | number | undefined | null>) =
   return s ? `?${s}` : "";
 };
 
-/** React Query retry policy (H2): retry network/5xx twice, never 4xx. */
+/** Statuses that mean "the API isn't up yet": no answer, or the host's proxy saying the app is starting. */
+export const WAKING_STATUSES = new Set([0, 502, 503, 504]);
+
+/**
+ * React Query retry policy (H2): never retry 4xx; retry other errors twice. A sleeping free-tier API can
+ * take about a minute to wake, so "not up yet" errors keep retrying for ~70 s while a banner explains.
+ */
 export function shouldRetry(failureCount: number, error: unknown) {
   if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false;
+  if (error instanceof ApiError && WAKING_STATUSES.has(error.status)) return failureCount < 6;
   return failureCount < 2;
 }
-export const retryDelay = (attempt: number) => (attempt === 0 ? 1000 : 3000);
+const DELAYS = [1000, 3000, 5000, 10_000, 15_000, 20_000];
+export const retryDelay = (attempt: number) => DELAYS[Math.min(attempt, DELAYS.length - 1)];

@@ -7,8 +7,9 @@ DEBUG = False
 
 # Refuse to start with a missing or weak secret.
 SECRET_KEY = env("SECRET_KEY", default="")
-if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5 or SECRET_KEY.startswith(("dev-", "django-insecure-")):
-    raise ImproperlyConfigured("Set SECRET_KEY to a random string of at least 50 characters (openssl rand -base64 48).")
+# 40+ characters: Render's generated values are 44-character base64 (256 random bits).
+if len(SECRET_KEY) < 40 or len(set(SECRET_KEY)) < 10 or SECRET_KEY.startswith(("dev-", "django-insecure-")):
+    raise ImproperlyConfigured("Set SECRET_KEY to a random string of at least 40 characters (openssl rand -base64 48).")
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -25,4 +26,5 @@ STORAGES = {
 
 # Caddy redirects HTTP to HTTPS and sets HSTS in front of Django; a DuckDNS subdomain can't use
 # includeSubDomains/preload, so those checks don't apply here.
-SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W008", "security.W021"]
+# W009 asks for 50+ characters; a generated 256-bit key (44 base64 characters) is already strong.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W008", "security.W009", "security.W021"]

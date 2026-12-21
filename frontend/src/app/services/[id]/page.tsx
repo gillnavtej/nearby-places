@@ -36,3 +36,6 @@ export default async function ServicePage({ params }: { params: Promise<{ id: st
   }
   return <DetailClient service={service} />;
 }
+
+// Allow time for a sleeping free-tier API to wake up (Vercel Hobby allows up to 60 s).
+export const maxDuration = 60;

@@ -1,0 +1,20 @@
+name: Keep API warm
+
+# Render's free web services sleep after 15 minutes without traffic and take about a minute to wake.
+# This pings the API's health check so reviewers don't hit a cold start. GitHub may run scheduled
+# workflows late, so also add a free uptime monitor (UptimeRobot/cron-job.org) — see docs/HOSTING.md.
+# Set the repository variable API_HEALTH_URL (e.g. https://nearby-api.onrender.com/api/v1/health/).
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.API_HEALTH_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --retry 4 --retry-delay 20 --max-time 90 "${{ vars.API_HEALTH_URL }}"

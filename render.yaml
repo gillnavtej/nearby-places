@@ -1,0 +1,63 @@
+# Render Blueprint: the API and its cache on Render's free plan (no credit card).
+# Dashboard → New → Blueprint → pick this repo. Render asks for the values marked "sync: false".
+# The database is Aiven's free PostgreSQL (PostGIS included); paste its service URI as DATABASE_URL.
+# The website runs on Vercel and forwards /api/v1 here (see docs/HOSTING.md).
+services:
+  - type: web
+    name: nearby-api
+    runtime: docker
+    plan: free
+    region: singapore            # closest Render region to India; can't be changed later
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    # Free plan has no pre-deploy step, so migrations run at start (fast and safe to repeat).
+    dockerCommand: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_services --if-empty &&
+             (python manage.py createsuperuser --noinput 2>/dev/null || true) &&
+             exec gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers ${GUNICORN_WORKERS:-2} --timeout 60 --access-logfile -"
+    healthCheckPath: /api/v1/health/
+    autoDeployTrigger: checksPass  # deploy only after GitHub CI passes on main
+    buildFilter:
+      paths: [backend/**, render.yaml]
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL           # Aiven → your PostgreSQL service → Service URI (postgres://…?sslmode=require)
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: nearby-cache
+          property: connectionString
+      - key: CORS_ALLOWED_ORIGINS   # your Vercel address, e.g. https://nearby-places.vercel.app
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS   # same Vercel address (Django admin sign-in through the site)
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_PASSWORD   # pick a strong password; used once to create the admin
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@example.com
+      - key: IMPORTS_RUN_INLINE     # free plan has no background workers: imports run in the API
+        value: "true"
+      - key: GUNICORN_WORKERS
+        value: "2"
+      - key: NUM_PROXIES            # browser → Vercel → Render's proxy → Django
+        value: "2"
+      - key: GEOCODING_ENABLED
+        value: "true"
+      - key: GEOCODER_USER_AGENT    # Nominatim asks apps to identify themselves
+        value: NearbyServices/1.0 (+https://github.com/gillnavtej/nearby-places)
+      - key: GEOCODER_COUNTRY_CODES
+        value: in
+
+  - type: keyvalue
+    name: nearby-cache
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []                 # reachable only from the API, not the internet

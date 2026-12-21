@@ -34,8 +34,17 @@ describe("retry policy (H2)", () => {
     expect(shouldRetry(1, new ApiError(0, null))).toBe(true);
     expect(shouldRetry(2, new ApiError(500, null))).toBe(false);
   });
+  it("keeps retrying for about a minute while a sleeping API wakes up", () => {
+    for (const status of [0, 502, 503, 504]) {
+      expect(shouldRetry(5, new ApiError(status, null))).toBe(true);
+      expect(shouldRetry(6, new ApiError(status, null))).toBe(false);
+    }
+    const total = [0, 1, 2, 3, 4, 5].reduce((sum, a) => sum + retryDelay(a), 0);
+    expect(total).toBeGreaterThanOrEqual(50_000);
+  });
   it("backs off", () => {
     expect(retryDelay(0)).toBe(1000);
     expect(retryDelay(1)).toBe(3000);
+    expect(retryDelay(99)).toBe(20_000);
   });
 });

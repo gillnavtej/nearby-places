@@ -29,3 +29,19 @@ export function OfflineBanner() {
     </div>
   );
 }
+
+/** Free hosting puts the API to sleep when idle; the first request wakes it (about a minute). */
+export function WakingBanner() {
+  const waking = useUI((s) => s.waking);
+  const online = useOnline();
+  if (!waking || !online) return null;
+  return (
+    <div role="status" aria-live="polite" className="mx-3 mt-2 flex items-start gap-2.5 rounded-lg border border-line bg-[var(--accent-soft)] px-3 py-2.5 text-sm">
+      <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[var(--color-accent)] pulse-dot" aria-hidden />
+      <span>
+        <span className="font-medium">Starting up the server…</span>{" "}
+        <span className="text-muted">The free hosting pauses it when nobody is using it. This takes up to a minute, and results appear by themselves.</span>
+      </span>
+    </div>
+  );
+}

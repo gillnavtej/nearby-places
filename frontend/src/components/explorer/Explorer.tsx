@@ -11,7 +11,7 @@ import { lastView, locate, rememberView } from "@/lib/location";
 import { useCategories, useNearby, useViewportServices } from "@/lib/queries";
 import type { CategoryMini, LatLng } from "@/lib/types";
 import { restorePanelPrefs, useUI } from "@/store/ui";
-import { OfflineBanner, RateLimitBanner } from "./Banners";
+import { OfflineBanner, RateLimitBanner, WakingBanner } from "./Banners";
 import BottomSheet, { type SheetState } from "./BottomSheet";
 import CategoryChips from "./CategoryChips";
 import MarkerCard from "./MarkerCard";
@@ -227,10 +227,11 @@ export default function Explorer({ mode }: { mode: Mode }) {
     <>
       <RateLimitBanner />
       <OfflineBanner />
+      <WakingBanner />
       {viewport.data?.truncated ? <p className="mx-3 mt-2 text-xs text-muted">Zoom in to see all services.</p> : null}
-      {loading ? (
+      {loading || (ui.waking && !items.length) ? (
         <ResultSkeleton />
-      ) : error && !items.length ? (
+      ) : error && !items.length && !ui.waking ? (
         <div className="m-3 rounded-xl border border-line p-4 text-sm">
           <p className="font-medium">Couldn&apos;t load services.</p>
           <button className="mt-2 text-[var(--color-accent)] font-medium" onClick={() => (mode === "nearby" ? nearby.refetch() : viewport.refetch())}>Retry</button>

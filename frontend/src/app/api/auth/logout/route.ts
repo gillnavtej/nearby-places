@@ -9,3 +9,6 @@ export async function POST(req: NextRequest) {
   }
   return withRefreshCookie(new NextResponse(null, { status: 204 }), null);
 }
+
+// Allow time for a sleeping free-tier API to wake up (Vercel Hobby allows up to 60 s).
+export const maxDuration = 60;

@@ -16,3 +16,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: { code: "network_error", message: "Couldn't reach the server." } }, { status: 502 });
   }
 }
+
+// Allow time for a sleeping free-tier API to wake up (Vercel Hobby allows up to 60 s).
+export const maxDuration = 60;

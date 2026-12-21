@@ -204,9 +204,13 @@ To demo the rate-limit countdown, set `THROTTLE_SEARCH=5/min` and restart the AP
 
 ---
 
-## Deployment (one server, zero budget)
+## Live hosting (free, no credit card)
 
-Everything runs on one Oracle Cloud Always Free Arm server with Docker Compose (`docker-compose.prod.yml`): Caddy (automatic HTTPS) → Next.js and Django/gunicorn, plus PostGIS, Redis and a Celery worker.
+The free setup is **Vercel** (website) + **Render** (API and cache, from `render.yaml`) + **Aiven** (PostgreSQL with PostGIS). Step-by-step instructions are in [docs/HOSTING.md](docs/HOSTING.md). Free Render services sleep when idle; the site shows a "Starting up the server…" note and retries by itself, and an uptime monitor keeps it awake.
+
+## Deployment on your own server (Docker Compose)
+
+For a server you control (for example an Oracle Cloud Always Free Arm VM, which needs a card to sign up), everything runs with Docker Compose (`docker-compose.prod.yml`): Caddy (automatic HTTPS) → Next.js and Django/gunicorn, plus PostGIS, Redis and a Celery worker.
 
 **1. Server** — create an Oracle Cloud *Ampere A1* instance (Ubuntu 24.04, 2 OCPU / 12 GB), add ingress rules for TCP 80 and 443 (and UDP 443) to its VCN security list, then on the server:
 

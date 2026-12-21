@@ -37,6 +37,8 @@ function LoginForm() {
         setLockedFor(Number(err.details?.retry_after) || err.retryAfter || 900);
         setError("Too many attempts.");
       } else if (err instanceof ApiError && err.status === 0) setError("Couldn't reach the server. Check your connection.");
+      else if (err instanceof ApiError && [502, 503, 504].includes(err.status))
+        setError("The server is starting up (free hosting pauses it when idle). Try again in about a minute.");
       else setError(err instanceof ApiError && err.status === 401 ? "Username or password is incorrect." : (err as Error).message);
     } finally {
       setBusy(false);
