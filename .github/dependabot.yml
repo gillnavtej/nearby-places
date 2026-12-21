@@ -1,8 +1,25 @@
 version: 2
+# Weekly minor/patch updates only; major upgrades (e.g. TypeScript 5 -> 7) are done by hand.
 updates:
-  - { package-ecosystem: pip, directory: /backend, schedule: { interval: weekly }, open-pull-requests-limit: 5 }
-  - { package-ecosystem: npm, directory: /frontend, schedule: { interval: weekly }, open-pull-requests-limit: 5,
-      groups: { minor-and-patch: { update-types: [minor, patch] } } }
-  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }
-  - { package-ecosystem: docker, directory: /backend, schedule: { interval: monthly } }
-  - { package-ecosystem: docker, directory: /frontend, schedule: { interval: monthly } }
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups: { minor-and-patch: { update-types: [minor, patch] } }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /backend
+    schedule: { interval: monthly }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule: { interval: monthly }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
