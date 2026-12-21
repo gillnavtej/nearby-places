@@ -121,9 +121,11 @@ test.describe("admin", () => {
     await page.getByRole("button", { name: "Add category" }).click();
     await page.getByLabel("Name", { exact: true }).fill(name);
     await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText(name)).toBeVisible();
+    // Check the list row, not the "Added …" notification that also shows the name.
+    const row = page.locator("main li", { hasText: name });
+    await expect(row).toBeVisible();
     await page.getByRole("button", { name: `Delete ${name}` }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
-    await expect(page.getByText(name)).toHaveCount(0);
+    await expect(row).toHaveCount(0);
   });
 });
