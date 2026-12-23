@@ -6,6 +6,7 @@ import { LogoMark } from "@/components/ui/Logo";
 import { login } from "@/lib/adminAuth";
 import { ApiError } from "@/lib/api";
 import { Button, Field, inputCls } from "@/components/admin/ui";
+import { PasswordInput } from "@/components/admin/PasswordInput";
 
 function LoginForm() {
   const router = useRouter();
@@ -59,7 +60,8 @@ function LoginForm() {
           </p>
         ) : null}
         <Field label="Username" htmlFor="u"><input id="u" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} className={inputCls} /></Field>
-        <Field label="Password" htmlFor="p"><input id="p" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} /></Field>
+        <Field label="Password" htmlFor="p"><PasswordInput id="p" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+        <div className="flex justify-end -mt-2"><Link href="/admin/forgot-password" className="text-xs text-[var(--color-accent)] hover:underline">Forgot password?</Link></div>
         <Button type="submit" className="w-full" disabled={busy || lockedFor > 0}>{busy ? "Signing in…" : "Sign in"}</Button>
         <Link href="/" className="block text-center text-xs text-muted hover:text-[var(--ink)]">Back to the map</Link>
       </form>

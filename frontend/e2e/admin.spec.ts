@@ -16,7 +16,7 @@ test.describe("admin", () => {
     page = await ctx.newPage();
     await page.goto("/admin/login");
     await page.getByLabel("Username").fill(ADMIN_USER);
-    await page.getByLabel("Password").fill(ADMIN_PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(ADMIN_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/admin$/);
   });
@@ -32,12 +32,61 @@ test.describe("admin", () => {
     await ctx.close();
   });
 
+  test("password field can be shown and hidden", async ({ browser }) => {
+    const ctx = await signedOut(browser);
+    const page = await ctx.newPage();
+    await page.goto("/admin/login");
+    const field = page.getByLabel("Password", { exact: true });
+    await field.fill("peek-a-boo");
+    await expect(field).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Show password" }).click();
+    await expect(field).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Hide password" }).click();
+    await expect(field).toHaveAttribute("type", "password");
+    await ctx.close();
+  });
+
+  test("forgot password sends the same confirmation for any email", async ({ browser }) => {
+    const ctx = await signedOut(browser);
+    const page = await ctx.newPage();
+    await page.goto("/admin/login");
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    await expect(page).toHaveURL(/\/admin\/forgot-password$/);
+    await page.getByLabel("Email").fill(`nobody-${stamp()}@example.com`);
+    await page.getByRole("button", { name: "Send reset link" }).click();
+    await expect(page.getByRole("status")).toContainText("reset link is on its way");
+    await ctx.close();
+  });
+
+  test("a broken reset link explains what to do", async ({ browser }) => {
+    const ctx = await signedOut(browser);
+    const page = await ctx.newPage();
+    await page.goto("/admin/reset-password?uid=MQ&token=not-a-real-token");
+    await page.getByLabel("New password", { exact: true }).fill("Brand-new-pass-2026");
+    await page.getByLabel("Confirm new password").fill("Brand-new-pass-2026");
+    await page.getByRole("button", { name: "Set new password" }).click();
+    await expect(page.getByText("This reset link is invalid or has expired.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ask for a new link" })).toBeVisible();
+    await ctx.close();
+  });
+
+  test("account page shows the profile and checks the current password", async () => {
+    await page.getByRole("link", { name: "Account" }).click();
+    await expect(page).toHaveURL(/\/admin\/account$/);
+    await expect(page.getByTestId("account-username")).toHaveText(ADMIN_USER);
+    await page.getByLabel("Current password").fill("not-my-password");
+    await page.getByLabel("New password", { exact: true }).fill("Brand-new-pass-2026");
+    await page.getByLabel("Confirm new password").fill("Brand-new-pass-2026");
+    await page.getByRole("button", { name: "Change password" }).click();
+    await expect(page.getByText("Your current password is incorrect.")).toBeVisible();
+  });
+
   test("wrong password shows a clear message", async ({ browser }) => {
     const ctx = await signedOut(browser);
     const page = await ctx.newPage();
     await page.goto("/admin/login");
     await page.getByLabel("Username").fill(`nobody-${stamp()}`);
-    await page.getByLabel("Password").fill("definitely-wrong");
+    await page.getByLabel("Password", { exact: true }).fill("definitely-wrong");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.locator("form [role=alert]")).toContainText(/incorrect|Too many/);
     await ctx.close();

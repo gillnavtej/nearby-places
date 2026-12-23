@@ -218,3 +218,28 @@ extend_schema_view(
 )(rep.AdminReportDetail)
 for view in (cat.AdminCategoryListCreate, cat.AdminCategoryDetail):
     extend_schema(tags=["admin"])(view)
+
+extend_schema_view(
+    post=T(
+        "auth",
+        summary="Change password (signs out every other session; returns a fresh token pair)",
+        request=acc.ChangePasswordSerializer,
+        responses={200: OpenApiTypes.OBJECT, 400: error, 401: error},
+    )
+)(acc.ChangePasswordView)
+extend_schema_view(
+    post=T(
+        "auth",
+        summary="Request a password reset email (same answer whether or not the email exists)",
+        request=acc.PasswordResetRequestSerializer,
+        responses={200: OpenApiTypes.OBJECT, 429: error},
+    )
+)(acc.PasswordResetRequestView)
+extend_schema_view(
+    post=T(
+        "auth",
+        summary="Set a new password from a reset link",
+        request=acc.PasswordResetConfirmSerializer,
+        responses={200: OpenApiTypes.OBJECT, 400: error, 429: error},
+    )
+)(acc.PasswordResetConfirmView)

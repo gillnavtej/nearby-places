@@ -67,6 +67,19 @@ export async function login(username: string, password: string) {
   return data.user as { username: string };
 }
 
+/** Change password; the route handler stores the new refresh cookie and we keep the new access token. */
+export async function changePassword(current: string, next: string, confirm: string) {
+  const token = accessToken ?? (await refresh());
+  const r = await fetch("/api/auth/change-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ current_password: current, new_password: next, new_password_confirm: confirm }),
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new ApiError(r.status, data, Number(r.headers.get("Retry-After")) || undefined);
+  setAccessToken(data.access);
+}
+
 export async function logout() {
   await fetch("/api/auth/logout", { method: "POST", headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} });
   accessToken = null;

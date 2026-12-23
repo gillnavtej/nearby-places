@@ -46,6 +46,9 @@ All endpoints are under `/api/v1/`. Full schema: `/api/v1/docs/` or `docs/openap
 | GET | `/categories/` | Active categories with counts |
 | GET | `/geocode/?q=` | Nominatim proxy (1 request/second, cached 7 days) |
 | POST | `/auth/login/` `/auth/refresh/` `/auth/logout/` | JWT; login locks after 5 failures in 15 min |
+| GET | `/auth/me/` | Signed-in admin's profile (username, email, last sign-in) |
+| POST | `/auth/change-password/` | Needs the current password; signs out every other session, returns fresh tokens |
+| POST | `/auth/password-reset/` `/auth/password-reset/confirm/` | Emailed one-hour, single-use link; same reply for unknown emails; 5/hour per IP |
 | GET/POST | `/admin/services/` | List (filters, ordering, pages) / create |
 | GET/PATCH/DELETE | `/admin/services/{id}/` | `version` in PATCH → 409 on conflict; DELETE is a soft delete |
 | POST | `/admin/services/{id}/restore/` | Undo a delete |
@@ -93,7 +96,7 @@ backend/
   apps/core/         request IDs, JSON logging, error envelope, throttles, cache service, cursors
   apps/catalog/      categories (groups, aliases, merge)
   apps/services/     services, spatial queries, public + admin views, demo data seeder
-  apps/accounts/     JWT login/refresh/logout, lockout
+  apps/accounts/     JWT login/refresh/logout, lockout, change password, password reset
   apps/reports/      visitor reports
   apps/imports/      bulk upload parsing, processing, Celery task
   apps/geocoding/    Nominatim proxy

@@ -52,6 +52,10 @@ class RefreshThrottle(RecordingScopedThrottle):
     scope = "refresh"
 
 
+class PasswordResetThrottle(RecordingScopedThrottle):
+    scope = "password_reset"
+
+
 class ReportThrottle(RecordingScopedThrottle):
     scope = "report"
 

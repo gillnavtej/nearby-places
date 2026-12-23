@@ -6,7 +6,7 @@ Find hospitals, ATMs, shops and other services near any point on a map, and mana
 
 - **Map:** browse services, filter by category, search by name, place or coordinates
 - **Nearby search:** pick a point and a radius; results sorted by real distance
-- **Admin panel:** add, edit and delete services, manage categories, review visitor reports, bulk-upload CSV/JSON files
+- **Admin panel:** secure sign-in (JWT, lockout, password reset by email, change password), add, edit and delete services, manage categories, review visitor reports, bulk-upload CSV/JSON files
 - **Demo data:** 1,500 services across Pune and Nashik, loaded automatically
 
 Built with Django + PostGIS (API) and Next.js + Leaflet (website).
@@ -44,7 +44,7 @@ To stop, press `Ctrl+C`. To start again later, run `docker compose up` (no rebui
 2. **Search:** type `cash machine`, a service name, or coordinates like `18.5204, 73.8567` in the search box.
 3. **Nearby:** click **Nearest hospital**, or right-click anywhere on the map, then drag the radius handle.
 4. **Details:** click a result, then **Details**, for directions, contact info and nearby alternatives.
-5. **Admin:** sign in at `/admin`. Add a service by clicking the map, delete it and press **Undo**, or open **Bulk upload** with `sample_data/services_with_errors.csv` to see row-by-row error reporting.
+5. **Admin:** sign in at `/admin`. Add a service by clicking the map, delete it and press **Undo**, or open **Bulk upload** with `sample_data/services_with_errors.csv` to see row-by-row error reporting. **Forgot password?** on the sign-in page sends a reset link to `admin@example.com`; locally the email is printed in the API log (`docker compose logs api`).
 
 Tip: press `P` on the map to open the live API panel, which shows response times and when results come from the cache.
 

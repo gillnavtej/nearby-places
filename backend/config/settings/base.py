@@ -118,6 +118,7 @@ REST_FRAMEWORK = {
         "search": env("THROTTLE_SEARCH", default="30/min"),
         "login": env("THROTTLE_LOGIN", default="5/min"),
         "refresh": env("THROTTLE_REFRESH", default="60/min"),
+        "password_reset": env("THROTTLE_PASSWORD_RESET", default="5/hour"),
         "report": env("THROTTLE_REPORT", default="5/hour"),
         "admin": env("THROTTLE_ADMIN", default="300/min"),
         "bulk": env("THROTTLE_BULK", default="5/hour"),
@@ -197,3 +198,25 @@ LOGGING = {
     },
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
 }
+
+
+# --- Passwords -----------------------------------------------------------------
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+PASSWORD_RESET_TIMEOUT = env.int("PASSWORD_RESET_TIMEOUT", default=3600)  # reset links work for 1 hour
+
+# --- Email (password reset) --------------------------------------------------------
+# Development prints emails to the API's console; production sets an SMTP URL-style backend.
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Nearby Services <no-reply@nearby.local>")
+# Where reset links point (the website, not the API).
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000").rstrip("/")

@@ -13,7 +13,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S105", "S106"]
+"tests/*" = ["S105", "S106", "S107"]
 "config/settings/*" = ["F405", "F403", "S105"]
 "config/schema.py" = ["E501"]  # long OpenAPI annotation tables
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Flag, FolderTree, LayoutDashboard, LogOut, Map, MapPin, Upload } from "lucide-react";
+import { Flag, FolderTree, LayoutDashboard, LogOut, Map, MapPin, Upload, UserRound } from "lucide-react";
 import { adminFetch, logout } from "@/lib/adminAuth";
 import { Wordmark } from "@/components/ui/Logo";
 import type { Stats } from "@/lib/adminTypes";
@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/reports", label: "Reports", icon: Flag },
   { href: "/admin/upload", label: "Bulk upload", icon: Upload },
+  { href: "/admin/account", label: "Account", icon: UserRound },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
