@@ -48,9 +48,6 @@ export default function TopBar({ mode }: { mode: "browse" | "nearby" }) {
         <button onClick={toggleDark} className="p-2 rounded-full hover:bg-[var(--surface)]" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
           {dark ? <Sun size={16} /> : <Moon size={16} />}
         </button>
-        <Link href="/admin" className="hidden sm:inline px-2 text-muted text-xs hover:text-[var(--ink)]">
-          Admin
-        </Link>
       </nav>
     </header>
   );
