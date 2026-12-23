@@ -208,6 +208,15 @@ jobs:
           curl -fsS http://localhost:3000/api/v1/categories/ | grep -q '"slug":"hospital"'
           curl -fsS -X POST http://localhost:3000/api/auth/login -H 'Content-Type: application/json' \
             -d '{"username":"admin","password":"admin12345"}' | grep -q '"access"'
+          # Forgot password: the reset email must arrive in the Mailpit test inbox with a working link.
+          curl -fsS -X POST http://localhost:3000/api/v1/auth/password-reset/ -H 'Content-Type: application/json' \
+            -d '{"email":"admin@example.com"}' | grep -q 'reset link'
+          for i in $(seq 1 10); do
+            curl -fsS http://localhost:8025/api/v1/messages | grep -q 'Reset your Nearby Services admin password' && break
+            sleep 1
+          done
+          ID=$(curl -fsS http://localhost:8025/api/v1/messages | python3 -c 'import json,sys; print(json.load(sys.stdin)["messages"][0]["ID"])')
+          curl -fsS "http://localhost:8025/api/v1/message/$ID" | grep -q 'http://localhost:3000/admin/reset-password?uid='
       - name: Compose logs
         if: failure() && matrix.arch == 'amd64'
         run: docker compose logs --tail=80

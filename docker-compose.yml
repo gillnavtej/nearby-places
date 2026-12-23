@@ -3,6 +3,7 @@
 #   docker compose up --build
 #
 # Then open http://localhost:3000 — admin panel at /admin (admin / admin12345, local only).
+# Emails (password reset) land in a local test inbox at http://localhost:8025 (Mailpit).
 # The first start builds the images (a few minutes), creates the database and loads
 # 1,500 demo services for Pune and Nashik.
 #
@@ -40,6 +41,12 @@ services:
       DJANGO_SUPERUSER_USERNAME: admin
       DJANGO_SUPERUSER_PASSWORD: admin12345   # local demo account only
       DJANGO_SUPERUSER_EMAIL: admin@example.com
+      # Password-reset emails go to Mailpit, a local test inbox: http://localhost:8025
+      EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+      EMAIL_HOST: mailpit
+      EMAIL_PORT: "1025"
+      EMAIL_USE_TLS: "false"
+      FRONTEND_URL: http://localhost:3000
     ports: ["8000:8000"]
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health/"]
@@ -50,6 +57,14 @@ services:
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_started }
+      mailpit: { condition: service_started }
+
+  # Catches every email the app sends and shows it in a web inbox. Nothing leaves your computer.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"   # inbox in the browser
+      - "1025:1025"   # SMTP the API sends to
 
   worker:
     build: ./backend

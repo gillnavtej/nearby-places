@@ -30,6 +30,7 @@ The first start takes a few minutes: it builds the app, creates the database and
 | Map | http://localhost:3000 |
 | Nearby search | http://localhost:3000/nearby |
 | Admin panel | http://localhost:3000/admin (user `admin`, password `admin12345`) |
+| Test inbox (password-reset emails) | http://localhost:8025 |
 | API reference | http://localhost:8000/api/v1/docs/ |
 
 To stop, press `Ctrl+C`. To start again later, run `docker compose up` (no rebuild needed). To wipe the data and start fresh, run `docker compose down -v`.
@@ -44,7 +45,7 @@ To stop, press `Ctrl+C`. To start again later, run `docker compose up` (no rebui
 2. **Search:** type `cash machine`, a service name, or coordinates like `18.5204, 73.8567` in the search box.
 3. **Nearby:** click **Nearest hospital**, or right-click anywhere on the map, then drag the radius handle.
 4. **Details:** click a result, then **Details**, for directions, contact info and nearby alternatives.
-5. **Admin:** sign in at `/admin`. Add a service by clicking the map, delete it and press **Undo**, or open **Bulk upload** with `sample_data/services_with_errors.csv` to see row-by-row error reporting. **Forgot password?** on the sign-in page sends a reset link to `admin@example.com`; locally the email is printed in the API log (`docker compose logs api`).
+5. **Admin:** sign in at `/admin`. Add a service by clicking the map, delete it and press **Undo**, or open **Bulk upload** with `sample_data/services_with_errors.csv` to see row-by-row error reporting. **Forgot password?** on the sign-in page sends a reset link to `admin@example.com`; open the test inbox at http://localhost:8025 to read it and click the link.
 
 Tip: press `P` on the map to open the live API panel, which shows response times and when results come from the cache.
 

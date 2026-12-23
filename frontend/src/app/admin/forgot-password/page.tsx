@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
       {sent ? (
         <>
           <Notice tone="success">{sent}</Notice>
-          <p className="text-xs text-muted">Check your inbox and spam folder. On a local setup the email is printed in the API&apos;s terminal (<span className="mono">docker compose logs api</span>).</p>
+          <p className="text-xs text-muted">Check your inbox and spam folder. Running it locally? The email arrives in the test inbox at <a href="http://localhost:8025" target="_blank" rel="noreferrer" className="underline">localhost:8025</a>.</p>
         </>
       ) : (
         <form onSubmit={submit} className="space-y-4">
