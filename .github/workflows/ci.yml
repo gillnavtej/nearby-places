@@ -37,7 +37,7 @@ jobs:
     defaults:
       run: { working-directory: backend }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: GeoDjango system libraries
         run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin libgdal-dev
       - uses: actions/setup-python@v7
@@ -68,7 +68,7 @@ jobs:
     defaults:
       run: { working-directory: frontend }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -109,7 +109,7 @@ jobs:
       DJANGO_SUPERUSER_PASSWORD: admin12345
       DJANGO_SUPERUSER_EMAIL: admin@example.com
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: GeoDjango system libraries
         run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin libgdal-dev
       - uses: actions/setup-python@v7
@@ -173,7 +173,7 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compose files are valid
         run: |
           docker compose config -q
